@@ -1,0 +1,41 @@
+# TrendPulse - Task 2: Data Cleaning
+
+import pandas as pd
+import os
+
+# Load JSON file
+file_path = "data/trends_20260410.json"  # change date if needed
+
+df = pd.read_json(file_path)
+
+print(f"Loaded {len(df)} stories from {file_path}")
+
+#Remove duplicates
+df = df.drop_duplicates(subset=["post_id"])
+print(f"After removing duplicates: {len(df)}")
+
+#Remove missing values
+df = df.dropna(subset=["post_id", "title", "score"])
+print(f"After removing nulls: {len(df)}")
+
+#Fix data types
+df["score"] = df["score"].astype(int)
+df["num_comments"] = df["num_comments"].astype(int)
+
+#Remove low quality stories (score < 5)
+df = df[df["score"] >= 5]
+print(f"After removing low scores: {len(df)}")
+
+#Clean whitespace in title
+df["title"] = df["title"].str.strip()
+
+#Save cleaned data to CSV
+output_path = "data/trends_clean.csv"
+
+df.to_csv(output_path, index=False)
+
+print(f"\nSaved {len(df)} rows to {output_path}")
+
+#Print summary (stories per category)
+print("\nStories per category:")
+print(df["category"].value_counts())
